@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Access — GrayQuest Partner Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    #signup-form { width: 100%; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+    .page-wrapper { max-width: 540px; }
+    .status-badge {
+      display: inline-block;
+      margin-top: 1.5rem;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .status-badge strong { display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="page-wrapper">
+    <div class="login-card-outer">
+      <div class="login-card-inner">
+
+        <div class="card-header">
+          <div class="logo-container">
+            <div class="brand-text-logo">
+              <span class="brand-gray">gray</span><span class="brand-quest">Quest</span>
+            </div>
+            <span class="logo-tagline">Partner Dashboard</span>
+          </div>
+          <h1>Request Access</h1>
+          <p>Fill in your details. Your account will be reviewed by our admin team.</p>
+        </div>
+
+        <form id="signup-form" novalidate>
+
+          <div class="form-row">
+            <div class="input-group" id="name-group">
+              <label for="fullName">Full Name</label>
+              <input type="text" id="fullName" placeholder="Rahul Sharma" required>
+              <span class="error-message" id="name-error">Full name is required</span>
+            </div>
+            <div class="input-group" id="phone-group">
+              <label for="phone">Phone Number</label>
+              <input type="text" id="phone" placeholder="+91 98765 43210" required>
+              <span class="error-message" id="phone-error">Phone number is required</span>
+            </div>
+          </div>
+
+          <div class="input-group" id="institution-group">
+            <label for="institutionName">Institution Name</label>
+            <input type="text" id="institutionName" placeholder="St. Xavier's High School" required>
+            <span class="error-message" id="institution-error">Institution name is required</span>
+          </div>
+
+          <div class="input-group" id="email-group">
+            <label for="email">Work Email</label>
+            <input type="email" id="email" placeholder="rahul@institution.edu" required>
+            <span class="error-message" id="email-error">Please enter a valid email address</span>
+          </div>
+
+          <div class="input-group" id="password-group">
+            <label for="password">Choose a Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="password" placeholder="Min. 8 characters" required>
+              <button type="button" class="password-toggle" id="password-toggle" aria-label="Toggle password visibility">
+                <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="eye-off-icon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <span class="error-message" id="password-error">Password must be at least 8 characters</span>
+          </div>
+
+          <button type="submit" class="submit-btn" id="signup-btn">
+            <span class="btn-text">Submit Request</span>
+            <span class="btn-loader hidden"></span>
+          </button>
+
+        </form>
+
+        <div class="status-badge">
+          <strong>⏳ Pending Review Process</strong>
+          After submitting, the GrayQuest admin team will review and approve your account. You'll be able to log in once approved.
+        </div>
+
+        <div class="card-footer">
+          <p>Already have an account? <a href="index.html">Sign in</a></p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Password toggle
+    document.getElementById('password-toggle').addEventListener('click', () => {
+      const p = document.getElementById('password');
+      const isPass = p.type === 'password';
+      p.type = isPass ? 'text' : 'password';
+      document.getElementById('eye-icon').classList.toggle('hidden', isPass);
+      document.getElementById('eye-off-icon').classList.toggle('hidden', !isPass);
+    });
+
+    // Form submit
+    document.getElementById('signup-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name     = document.getElementById('fullName').value.trim();
+      const phone    = document.getElementById('phone').value.trim();
+      const inst     = document.getElementById('institutionName').value.trim();
+      const email    = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      // Clear errors
+      ['name','phone','institution','email','password'].forEach(id => {
+        const g = document.getElementById(id + '-group') || document.getElementById('fullName'.replace('fullName','name') + '-group');
+        if(g) g.classList.remove('error');
+      });
+      document.getElementById('name-group').classList.remove('error');
+      document.getElementById('phone-group').classList.remove('error');
+      document.getElementById('institution-group').classList.remove('error');
+      document.getElementById('email-group').classList.remove('error');
+      document.getElementById('password-group').classList.remove('error');
+
+      let valid = true;
+      if (!name)  { document.getElementById('name-group').classList.add('error'); valid = false; }
+      if (!phone) { document.getElementById('phone-group').classList.add('error'); valid = false; }
+      if (!inst)  { document.getElementById('institution-group').classList.add('error'); valid = false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('email-group').classList.add('error'); valid = false;
+      }
+      if (!password || password.length < 8) {
+        document.getElementById('password-group').classList.add('error'); valid = false;
+      }
+      if (!valid) return;
+
+      // Check for duplicate email
+      const existing = JSON.parse(localStorage.getItem('gq_pending_users') || '[]');
+      if (existing.find(u => u.email === email)) {
+        alert('An account with this email already exists.');
+        return;
+      }
+
+      const btn = document.getElementById('signup-btn');
+      btn.disabled = true;
+      btn.querySelector('.btn-text').classList.add('hidden');
+      btn.querySelector('.btn-loader').classList.remove('hidden');
+
+      setTimeout(() => {
+        existing.push({
+          id: 'user_' + Math.random().toString(36).substr(2, 9),
+          name, phone, institution: inst, email,
+          password,   // stored for local auth; in production, never store plaintext
+          status: 'Pending Approval',
+          timestamp: new Date().toISOString()
+        });
+        localStorage.setItem('gq_pending_users', JSON.stringify(existing));
+
+        alert('✅ Request submitted successfully!\n\nYour account is pending approval by the admin. You will be notified once approved.');
+        window.location.href = 'index.html';
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

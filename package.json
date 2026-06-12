@@ -1,0 +1,12 @@
+{
+  "name": "grayquest-partner-dashboard",
+  "version": "1.0.0",
+  "description": "GrayQuest Partner Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
