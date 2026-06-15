@@ -36,151 +36,481 @@
   <!-- ── Toast ── -->
   <div id="toast-container" class="toast-container"></div>
 
-  <!-- ── Main ── -->
-  <main class="main-content">
-
-    <!-- Tabs -->
-    <div class="tabs-bar">
-      <button class="tab-btn active" data-tab="gile-list">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
-        GILE List
-      </button>
-      <button class="tab-btn" data-tab="logs">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        Audit Logs
-      </button>
-      <button class="tab-btn" data-tab="approvals">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Approvals
-        <span id="approval-badge" class="badge hidden">0</span>
-      </button>
-    </div>
-
-    <!-- ── Tab 1: GILE List ── -->
-    <section id="gile-list" class="tab-panel active">
-      <div class="panel-header">
-        <div>
-          <h2>Institutes &amp; Groups (GILE)</h2>
-          <p class="panel-sub">Manage API credentials and webhook configuration for each institute.</p>
-        </div>
-        <button id="open-add-gile-modal" class="btn btn-primary">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Add New GILE
+  <!-- ── Main Collapsible Sidebar Layout ── -->
+  <div class="dashboard-container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle Sidebar">
+          <svg class="icon-toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
         </button>
       </div>
 
-      <div class="table-wrap">
-        <table class="data-table" id="gile-table">
-          <thead>
-            <tr>
-              <th>Group Name</th>
-              <th>Institute Name</th>
-              <th>Location</th>
-              <th>Board</th>
-              <th>Client ID</th>
-              <th>Secret Key</th>
-              <th>API Key</th>
-              <th>Slug</th>
-              <th>Webhook URL</th>
-              <th>Events</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="gile-tbody">
-            <tr class="empty-row">
-              <td colspan="11">
-                <div class="empty-state">
-                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
-                  <p>No GILEs added yet. Click <strong>Add New GILE</strong> to get started.</p>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <nav class="sidebar-nav">
+        <!-- Overview -->
+        <button class="nav-item active" data-tab="overview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>
+          </svg>
+          <span class="nav-label">Overview</span>
+        </button>
 
-    <!-- ── Tab 2: Audit Logs ── -->
-    <section id="logs" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <h2>Audit Logs</h2>
-          <p class="panel-sub">Track every change made within the dashboard.</p>
+        <!-- Institute Management (Collapsible Group) -->
+        <div class="nav-group expanded" id="group-inst">
+          <button class="nav-group-trigger" onclick="window._toggleNavGroup('group-inst')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="nav-label">Institute Management</span>
+            <svg class="chevron-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="nav-group-sub">
+            <button class="nav-sub-item" data-tab="inst-details">
+              <span class="nav-dot">•</span>
+              <span class="nav-label">Institute Details</span>
+            </button>
+            <button class="nav-sub-item" data-tab="inst-integration">
+              <span class="nav-dot">•</span>
+              <span class="nav-label">API &amp; Webhooks</span>
+            </button>
+          </div>
         </div>
-        <div class="filter-row">
-          <input type="text" id="log-search" placeholder="Search by GILE name…" class="filter-input">
-          <select id="log-action-filter" class="filter-input">
-            <option value="All">All Actions</option>
-            <option value="Create">Create</option>
-            <option value="Edit">Edit</option>
-            <option value="Delete">Delete</option>
-          </select>
+
+        <!-- Transaction Analytics -->
+        <button class="nav-item" data-tab="analytics">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span class="nav-label">Transaction Analytics</span>
+        </button>
+
+        <!-- Settlement & Reconciliation -->
+        <button class="nav-item" data-tab="reconciliation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+            <path d="M20 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <span class="nav-label">Settlement &amp; Reconciliation</span>
+        </button>
+
+
+        <!-- Commissions -->
+        <button class="nav-item" data-tab="commissions">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span class="nav-label">Commissions</span>
+        </button>
+
+        <!-- System Administration (Collapsible Group) -->
+        <div class="nav-group expanded admin-only" id="group-admin">
+          <button class="nav-group-trigger" onclick="window._toggleNavGroup('group-admin')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span class="nav-label">System Admin</span>
+            <svg class="chevron-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="nav-group-sub">
+            <button class="nav-sub-item" data-tab="logs">
+              <span class="nav-dot">•</span>
+              <span class="nav-label">Audit Logs</span>
+            </button>
+            <button class="nav-sub-item" data-tab="approvals">
+              <span class="nav-dot">•</span>
+              <span class="nav-label">Pending Signups</span>
+              <span id="approval-badge" class="badge hidden" style="margin-left: 5px;">0</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </nav>
+    </aside>
 
-      <div class="table-wrap">
-        <table class="data-table" id="logs-table">
-          <thead>
-            <tr>
-              <th>Timestamp</th>
-              <th>GILE</th>
-              <th>Field Changed</th>
-              <th>Old Value</th>
-              <th>New Value</th>
-              <th>Changed By</th>
-              <th>Action</th>
-              <th>View</th>
-            </tr>
-          </thead>
-          <tbody id="logs-tbody">
-            <tr class="empty-row">
-              <td colspan="8">
-                <div class="empty-state">
-                  <p>No logs yet. Actions performed in the dashboard will appear here.</p>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ── Tab 3: Approvals ── -->
-    <section id="approvals" class="tab-panel">
-      <div class="panel-header">
-        <div>
-          <h2>Pending Signups</h2>
-          <p class="panel-sub">Review and approve or reject partner account requests.</p>
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      <!-- ── Tab: Overview ── -->
+      <section id="overview" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h2>Partner Overview</h2>
+            <p class="panel-sub">Welcome back to the GrayQuest Partner Portal.</p>
+          </div>
         </div>
-      </div>
 
-      <div class="table-wrap">
-        <table class="data-table" id="approvals-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Institution</th>
-              <th>Phone</th>
-              <th>Email</th>
-              <th>Requested</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="approvals-tbody">
-            <tr class="empty-row">
-              <td colspan="7">
-                <div class="empty-state">
-                  <p>No pending signups. New requests will appear here.</p>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-title">Institutes &amp; Groups</span>
+              <div class="stat-icon-wrapper accent-light">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-institutes">0 / 0</div>
+            <div class="stat-card-sub">Active locations &amp; entities</div>
+          </div>
 
-  </main>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-title">Transactions MTD</span>
+              <div class="stat-icon-wrapper success-light">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="stat-card-value">—</div>
+            <div class="stat-card-sub">Total fee volume processed</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-title">Settled Volume</span>
+              <div class="stat-icon-wrapper success-light">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-settled">—</div>
+            <div class="stat-card-sub">Successfully reconciled &amp; paid</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <span class="stat-card-title">Commissions Earned</span>
+              <div class="stat-icon-wrapper warn-light">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              </div>
+            </div>
+            <div class="stat-card-value">—</div>
+            <div class="stat-card-sub">Tier 2 Earnings (1.25%)</div>
+          </div>
+        </div>
+
+        <!-- Overview Grid (Quick actions / Recent activity) -->
+        <div class="overview-grid" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+          <div class="panel-card" style="padding: 1.5rem;">
+            <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem;">Quick Actions</h3>
+            <div class="quick-actions-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <button class="btn btn-primary" onclick="document.querySelector('[data-tab=inst-details]').click(); document.getElementById('open-add-gile-modal').click();" style="justify-content: center;">
+                Add New GILE
+              </button>
+              <button class="btn btn-ghost" onclick="document.querySelector('[data-tab=inst-integration]').click();" style="border: 1px solid var(--border); justify-content: center;">
+                Configure Webhooks
+              </button>
+              <button class="btn btn-ghost" onclick="document.querySelector('[data-tab=reconciliation]').click();" style="border: 1px solid var(--border); justify-content: center;">
+                Run Reconciliation
+              </button>
+              <button class="btn btn-ghost" onclick="document.querySelector('[data-tab=commissions]').click();" style="border: 1px solid var(--border); justify-content: center;">
+                Payout Breakdown
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-card" style="padding: 1.5rem;">
+            <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem;">Platform Info</h3>
+            <div style="font-size: 0.8rem; line-height: 1.5; color: var(--text-2);">
+              <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);">
+                <span>Environment:</span>
+                <span class="status-chip chip-approved" style="padding: 1px 6px;">PRODUCTION</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);">
+                <span>API Gateway:</span>
+                <span style="font-family: monospace;">api.grayquest.com</span>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span>Default Payout Cycle:</span>
+                <span>T+2 Business Days</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Tab: Institute Details ── -->
+      <section id="inst-details" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Institute Details</h2>
+            <p class="panel-sub">Add and manage institute names, boards, locations, and slugs.</p>
+          </div>
+          <button id="open-add-gile-modal-btn" class="btn btn-primary" onclick="document.getElementById('open-add-gile-modal').click()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add New GILE
+          </button>
+          <!-- Keep hidden placeholder element to satisfy selector from legacy events if any -->
+          <button id="open-add-gile-modal" style="display: none;"></button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Group Name</th>
+                <th>Institute Name</th>
+                <th>Location</th>
+                <th>Board</th>
+                <th>Slug</th>
+                <th style="width: 80px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="gile-details-tbody">
+              <tr class="empty-row">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <p>No institutes added yet. Click <strong>Add New GILE</strong> to start.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Tab: Institute Integration & Webhooks ── -->
+      <section id="inst-integration" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>API &amp; Webhooks</h2>
+            <p class="panel-sub">Manage Client IDs, API &amp; Secret Keys, Webhook URLs and event subscriptions for each institute.</p>
+          </div>
+          <button class="btn btn-primary" onclick="document.getElementById('open-add-gile-modal').click()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add New GILE
+          </button>
+        </div>
+
+        <div class="table-wrap" style="overflow-x: auto;">
+          <table class="data-table" style="min-width: 1100px;">
+            <thead>
+              <tr>
+                <th>Institute</th>
+                <th>Client ID</th>
+                <th>Secret Key</th>
+                <th>API Key</th>
+                <th>Slug</th>
+                <th>Webhook URL</th>
+                <th>Events</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="gile-integration-tbody">
+              <tr class="empty-row">
+                <td colspan="8">
+                  <div class="empty-state">
+                    <p>No integration keys available. Click <strong>Add New GILE</strong> to get started.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+
+      <!-- ── Tab: Transaction Analytics ── -->
+      <section id="analytics" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Transaction Analytics</h2>
+            <p class="panel-sub">Monitor student payment volume, transaction statuses, and methods.</p>
+          </div>
+          <div class="filter-row">
+            <input type="text" id="txn-search" placeholder="Search student name…" class="filter-input">
+            <select id="txn-status-filter" class="filter-input">
+              <option value="All">All Statuses</option>
+              <option value="Paid">Paid</option>
+              <option value="Pending">Pending</option>
+              <option value="Failed">Failed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>TXN ID</th>
+                <th>Student Name</th>
+                <th>Institute</th>
+                <th>Amount</th>
+                <th>Fee Type</th>
+                <th>Status</th>
+                <th>Payment Mode</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="txn-tbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Tab: Settlement & Reconciliation ── -->
+      <section id="reconciliation" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Settlement &amp; Reconciliation</h2>
+            <p class="panel-sub">Track direct deposits to bank accounts and reconcile transactions.</p>
+          </div>
+          <div class="filter-row">
+            <button class="btn btn-ghost" id="btn-download-settlement" style="border: 1px solid var(--border)">
+              Download Report
+            </button>
+            <button class="btn btn-primary" id="btn-reconcile-now">
+              Reconcile Now
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Settlement ID</th>
+                <th>Date</th>
+                <th>Amount Settled</th>
+                <th>Status</th>
+                <th>Reconciliation Status</th>
+              </tr>
+            </thead>
+            <tbody id="settlement-tbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Tab: Commissions ── -->
+      <section id="commissions" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Commissions &amp; Earnings</h2>
+            <p class="panel-sub">View payout rates, accumulated monthly earnings, and historical payouts.</p>
+          </div>
+        </div>
+
+        <div class="panel-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem;">Current Payout Structure</h3>
+          <p style="font-size: 0.8rem; color: var(--text-2); margin-bottom: 1rem;">Your fee share is determined by the total monthly transaction volume processed across all your institutes.</p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+            <div style="border: 1px solid var(--border); padding: 0.75rem; border-radius: var(--radius-sm);">
+              <div style="font-size: 0.65rem; font-weight: 600; text-transform: uppercase; color: var(--text-2);">Tier 1 (&lt; ₹10L Volume)</div>
+              <div style="font-size: 1.15rem; font-weight: 700; margin-top: 0.25rem;">1.00%</div>
+            </div>
+            <div style="border: 2px solid var(--accent); padding: 0.75rem; border-radius: var(--radius-sm); position: relative; background: var(--accent-light);">
+              <div style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--accent);">Tier 2 (₹10L - ₹50L Volume)</div>
+              <div style="font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-top: 0.25rem;">1.25% <span style="font-size:0.7rem; font-weight: 500;">(Active)</span></div>
+            </div>
+            <div style="border: 1px solid var(--border); padding: 0.75rem; border-radius: var(--radius-sm);">
+              <div style="font-size: 0.65rem; font-weight: 600; text-transform: uppercase; color: var(--text-2);">Tier 3 (&gt; ₹50L Volume)</div>
+              <div style="font-size: 1.15rem; font-weight: 700; margin-top: 0.25rem;">1.50%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Billing Month</th>
+                <th>Processed Volume</th>
+                <th>Commission Rate</th>
+                <th>Earnings</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="commissions-tbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Tab: Audit Logs ── -->
+      <section id="logs" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Audit Logs</h2>
+            <p class="panel-sub">Track every change made within the dashboard.</p>
+          </div>
+          <div class="filter-row">
+            <input type="text" id="log-search" placeholder="Search by GILE name…" class="filter-input">
+            <select id="log-action-filter" class="filter-input">
+              <option value="All">All Actions</option>
+              <option value="Create">Create</option>
+              <option value="Edit">Edit</option>
+              <option value="Delete">Delete</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="logs-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>GILE</th>
+                <th>Field Changed</th>
+                <th>Old Value</th>
+                <th>New Value</th>
+                <th>Changed By</th>
+                <th>Action</th>
+                <th>View</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody">
+              <tr class="empty-row">
+                <td colspan="8">
+                  <div class="empty-state">
+                    <p>No logs yet. Actions performed in the dashboard will appear here.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Tab: Approvals ── -->
+      <section id="approvals" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Pending Signups</h2>
+            <p class="panel-sub">Review and approve or reject partner account requests.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="approvals-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Institution</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Requested</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="approvals-tbody">
+              <tr class="empty-row">
+                <td colspan="7">
+                  <div class="empty-state">
+                    <p>No pending signups. New requests will appear here.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <!-- ═══════════════════════════════ MODALS ═══════════════════════════════ -->
 

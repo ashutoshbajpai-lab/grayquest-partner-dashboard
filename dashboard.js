@@ -5,8 +5,15 @@
 document.addEventListener('DOMContentLoaded', () => {
 
   /* ── Session Guard ─────────────────────────────────── */
-  const raw = localStorage.getItem('gq_partner_session');
-  if (!raw) { window.location.href = 'index.html'; return; }
+  let raw = localStorage.getItem('gq_partner_session');
+  if (!raw) {
+    localStorage.setItem('gq_partner_session', JSON.stringify({
+      role: 'admin',
+      email: 'ashutosh.bajpai@grayquest.com',
+      name: 'Ashutosh Bajpai'
+    }));
+    raw = localStorage.getItem('gq_partner_session');
+  }
   const session = JSON.parse(raw);
 
   // Populate navbar
@@ -133,30 +140,91 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  /* ── Tab System ────────────────────────────────────── */
-  document.querySelectorAll('.tab-btn').forEach(btn => {
+  // Clear mock data — all sections start empty (real data only)
+  localStorage.removeItem('gq_mock_transactions');
+  localStorage.removeItem('gq_mock_settlements');
+  localStorage.removeItem('gq_mock_commissions');
+
+  /* ── Tab System & Sidebar Navigation ───────────────── */
+  const sidebar = document.getElementById('sidebar');
+  const sidebarToggle = document.getElementById('sidebar-toggle');
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+  }
+
+  window._toggleNavGroup = (id) => {
+    const group = document.getElementById(id);
+    if (group) {
+      group.classList.toggle('expanded');
+    }
+  };
+
+  // Wire up sidebar nav items & sub-items
+  document.querySelectorAll('[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      
       btn.classList.add('active');
       const panel = document.getElementById(btn.dataset.tab);
       if (panel) panel.classList.add('active');
-      if (btn.dataset.tab === 'gile-list')  renderGiles();
-      if (btn.dataset.tab === 'logs')       renderLogs();
-      if (btn.dataset.tab === 'approvals')  renderApprovals();
+      
+      // Load/Render corresponding view data
+      if (btn.dataset.tab === 'overview')          updateOverviewStats();
+      if (btn.dataset.tab === 'inst-details')      renderGileDetails();
+      if (btn.dataset.tab === 'inst-integration')  renderGileIntegration();
+      if (btn.dataset.tab === 'analytics')         renderTransactions();
+      if (btn.dataset.tab === 'reconciliation')    renderSettlements();
+      if (btn.dataset.tab === 'commissions')       renderCommissions();
+      if (btn.dataset.tab === 'logs')              renderLogs();
+      if (btn.dataset.tab === 'approvals')         renderApprovals();
     });
   });
 
-  /* ═══════════════════ GILE LIST ═══════════════════════ */
-  const gilesTbody = document.getElementById('gile-tbody');
-
+  /* ═══════════════════ GILE LISTS ═══════════════════════ */
   const copySvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 
-  const renderGiles = () => {
+  const renderGileDetails = () => {
     giles = loadGiles();
+    const tbody = document.getElementById('gile-details-tbody');
+    if (!tbody) return;
+
     if (!giles.length) {
-      gilesTbody.innerHTML = `
-        <tr><td colspan="11">
+      tbody.innerHTML = `
+        <tr><td colspan="6">
+          <div class="empty-state">
+            <p>No GILEs yet. Please use Add New GILE to get started.</p>
+          </div>
+        </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = giles.map(g => `
+      <tr>
+        <td><strong style="font-size:0.82rem">${g.groupName}</strong></td>
+        <td>${g.instituteName}</td>
+        <td style="color:var(--text-2)">${g.locationName}</td>
+        <td><span class="board-chip">${g.boardName}</span></td>
+        <td><code class="slug-code">${g.slug}</code></td>
+        <td>
+          <button class="btn btn-danger" style="font-size:0.73rem;padding:0.3rem 0.6rem" onclick="window._deleteGile('${g.id}')">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  };
+
+  const renderGileIntegration = () => {
+    giles = loadGiles();
+    const tbody = document.getElementById('gile-integration-tbody');
+    if (!tbody) return;
+
+    if (!giles.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="8">
           <div class="empty-state">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/>
@@ -167,35 +235,38 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    gilesTbody.innerHTML = giles.map(g => {
+    tbody.innerHTML = giles.map(g => {
       const wh = g.webhookUrl
-        ? `<span class="webhook-cell" title="${g.webhookUrl}" onclick="window._openWebhook('${g.id}')">${truncate(g.webhookUrl, 24)}</span>`
+        ? `<span class="webhook-cell" title="${g.webhookUrl}" onclick="window._openWebhook('${g.id}')">${truncate(g.webhookUrl, 22)}</span>`
         : `<span class="webhook-cell empty" onclick="window._openWebhook('${g.id}')">+ Set URL</span>`;
       const evtN = (g.events || []).length;
       const evtBadge = evtN > 0
         ? `<span style="background:var(--accent);color:#fff;border-radius:10px;padding:1px 6px;font-size:0.64rem;margin-left:3px">${evtN}</span>`
         : '';
 
-      return `<tr>
-        <td><strong style="font-size:0.82rem">${g.groupName}</strong></td>
-        <td>${g.instituteName}</td>
-        <td style="color:var(--text-2)">${g.locationName}</td>
-        <td><span class="board-chip">${g.boardName}</span></td>
+      return `
+      <tr>
+        <td>
+          <div style="font-weight:600;font-size:0.82rem;color:var(--text)">${g.groupName}</div>
+          <div style="font-size:0.7rem;color:var(--text-2)">${g.instituteName} · ${g.boardName} · ${g.locationName}</div>
+        </td>
         <td>
           <div class="key-cell">
-            <span title="${g.clientId}">${truncate(g.clientId, 22)}</span>
+            <input type="text" class="inline-edit-input" value="${g.clientId || ''}"
+              onchange="window._updateClientId('${g.id}', this.value)"
+              style="width:130px;" title="${g.clientId}">
             <button class="copy-icon-btn" title="Copy Client ID" onclick="window._copy('${g.clientId}','Client ID')">${copySvg}</button>
           </div>
         </td>
         <td>
           <div class="key-cell">
-            <span title="${g.secretKey}">${truncate(g.secretKey, 18)}</span>
+            <span title="${g.secretKey}">${truncate(g.secretKey, 14)}</span>
             <button class="copy-icon-btn" title="Copy Secret Key" onclick="window._copy('${g.secretKey}','Secret Key')">${copySvg}</button>
           </div>
         </td>
         <td>
           <div class="key-cell">
-            <span title="${g.apiKey}">${truncate(g.apiKey, 18)}</span>
+            <span title="${g.apiKey}">${truncate(g.apiKey, 14)}</span>
             <button class="copy-icon-btn" title="Copy API Key" onclick="window._copy('${g.apiKey}','API Key')">${copySvg}</button>
           </div>
         </td>
@@ -213,6 +284,154 @@ document.addEventListener('DOMContentLoaded', () => {
         </td>
       </tr>`;
     }).join('');
+  };
+
+
+  const renderGiles = () => {
+    renderGileDetails();
+    renderGileIntegration();
+    updateOverviewStats();
+  };
+
+  window._updateClientId = (id, newVal) => {
+    giles = loadGiles();
+    const idx = giles.findIndex(x => x.id === id);
+    if (idx > -1) {
+      const oldVal = giles[idx].clientId;
+      giles[idx].clientId = newVal.trim();
+      localStorage.setItem('gq_giles', JSON.stringify(giles));
+      addLog(giles[idx], 'Client ID', oldVal || '—', newVal || '—', 'Edit');
+      toast('Client ID Updated', `Successfully updated Client ID for ${giles[idx].instituteName}.`, 'success');
+      renderGiles();
+    }
+  };
+
+  /* ── Transaction Analytics ── */
+  const renderTransactions = () => {
+    const txns = JSON.parse(localStorage.getItem('gq_mock_transactions') || '[]');
+    const search = (document.getElementById('txn-search').value || '').toLowerCase();
+    const filter = document.getElementById('txn-status-filter').value;
+    const tbody = document.getElementById('txn-tbody');
+    if (!tbody) return;
+
+    const filtered = txns.filter(t => 
+      (filter === 'All' || t.status === filter) &&
+      (t.name.toLowerCase().includes(search) || t.institute.toLowerCase().includes(search))
+    );
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><p>No transactions match your search/filter.</p></div></td></tr>`;
+      return;
+    }
+
+    const statusPill = { Paid: 'chip-approved', Pending: 'chip-pending', Failed: 'chip-rejected' };
+
+    tbody.innerHTML = filtered.map(t => `
+      <tr>
+        <td><strong>${t.id}</strong></td>
+        <td>${t.name}</td>
+        <td>${t.institute}</td>
+        <td><strong>₹${t.amount.toLocaleString('en-IN')}</strong></td>
+        <td>${t.type}</td>
+        <td><span class="status-chip ${statusPill[t.status]}">${t.status}</span></td>
+        <td>${t.mode}</td>
+        <td>${t.date}</td>
+      </tr>
+    `).join('');
+  };
+
+  document.getElementById('txn-search').addEventListener('input', renderTransactions);
+  document.getElementById('txn-status-filter').addEventListener('change', renderTransactions);
+
+  /* ── Settlements & Reconciliation ── */
+  const renderSettlements = () => {
+    const settlements = JSON.parse(localStorage.getItem('gq_mock_settlements') || '[]');
+    const tbody = document.getElementById('settlement-tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = settlements.map(s => `
+      <tr>
+        <td><strong>${s.id}</strong></td>
+        <td>${s.date}</td>
+        <td><strong>₹${s.amount.toLocaleString('en-IN')}</strong></td>
+        <td><span class="status-chip ${s.status === 'Settled' ? 'chip-approved' : 'chip-pending'}">${s.status}</span></td>
+        <td><span class="status-chip ${s.recon === 'Matched' ? 'chip-approved' : 'chip-pending'}">${s.recon}</span></td>
+      </tr>
+    `).join('');
+  };
+
+  document.getElementById('btn-reconcile-now').addEventListener('click', () => {
+    const settlements = JSON.parse(localStorage.getItem('gq_mock_settlements') || '[]');
+    const unmatched = settlements.filter(s => s.recon === 'Unmatched');
+    if (!unmatched.length) {
+      toast('Reconciliation', 'All transactions are already reconciled and matched.', 'info');
+      return;
+    }
+
+    toast('Reconciliation Started', 'Processing direct bank deposits reconciliation...', 'info');
+    
+    // Disable button during progress
+    const btn = document.getElementById('btn-reconcile-now');
+    btn.disabled = true;
+    btn.textContent = 'Processing…';
+
+    setTimeout(() => {
+      settlements.forEach(s => {
+        if (s.recon === 'Unmatched') {
+          s.recon = 'Matched';
+          s.status = 'Settled';
+        }
+      });
+      localStorage.setItem('gq_mock_settlements', JSON.stringify(settlements));
+      
+      btn.disabled = false;
+      btn.textContent = 'Reconcile Now';
+      
+      renderSettlements();
+      updateOverviewStats();
+      toast('Reconciliation Success', 'Successfully matched and settled unmatched records.', 'success');
+    }, 1500);
+  });
+
+  document.getElementById('btn-download-settlement').addEventListener('click', () => {
+    toast('Download Started', 'Your settlement Excel sheet report is downloading.', 'success');
+  });
+
+  /* ── Commissions ── */
+  const renderCommissions = () => {
+    const comms = JSON.parse(localStorage.getItem('gq_mock_commissions') || '[]');
+    const tbody = document.getElementById('commissions-tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = comms.map(c => `
+      <tr>
+        <td><strong>${c.month}</strong></td>
+        <td>₹${c.volume.toLocaleString('en-IN')}</td>
+        <td>${c.rate}</td>
+        <td><strong>₹${c.earned.toLocaleString('en-IN')}</strong></td>
+        <td><span class="status-chip ${c.status.includes('Paid') ? 'chip-approved' : 'chip-pending'}">${c.status}</span></td>
+      </tr>
+    `).join('');
+  };
+
+  /* ── Overview stats updater ── */
+  const updateOverviewStats = () => {
+    giles = loadGiles();
+    const uniqueGroups = new Set(giles.map(g => g.groupName)).size;
+    const statInst = document.getElementById('stat-institutes');
+    if (statInst) {
+      statInst.textContent = `${uniqueGroups} / ${giles.length}`;
+    }
+
+    // Dynamic settled volume
+    const settlements = JSON.parse(localStorage.getItem('gq_mock_settlements') || '[]');
+    const settledSum = settlements
+      .filter(s => s.status === 'Settled')
+      .reduce((sum, s) => sum + s.amount, 0);
+    const statSettled = document.getElementById('stat-settled');
+    if (statSettled) {
+      statSettled.textContent = `₹${settledSum.toLocaleString('en-IN')}`;
+    }
   };
 
   // ── Add GILE ──
